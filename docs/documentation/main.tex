@@ -1,0 +1,41 @@
+% ==================================================================================
+% Dokumenteinstellungen
+% ==================================================================================
+\documentclass[numbers=noenddot,a4paper,12pt]{scrartcl}
+\usepackage[left= 2.5cm,right = 2cm, bottom = 3 cm, top = 2.5cm]{geometry}
+
+
+\input{formatting/formatting}
+\input{formatting/shortcuts.tex}
+
+% ==================================================================================
+% Hauptdokument
+% ==================================================================================
+\begin{document}
+	
+\pagenumbering{Roman}	
+
+\include{chapters/00_Titelseite}
+
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+\pagenumbering{arabic}
+\include{chapters/01_Einleitung}
+\include{chapters/02_Zielsetzung_und_Vorgehen}
+\include{chapters/03_Fluid_Dynamics}
+\include{chapters/04_Neural_Operators}
+\include{chapters/05_Results}
+\include{chapters/06_Zusammenfassung_und_Ausblick}
+\printbibliography[title=Literaturverzeichnis]
+\include{chapters/90_Eidesstattliche_Versicherung}
+
+% Anhang
+% \appendix
+% \include{chapters/91_Anhang}
+
+\end{document}
+
