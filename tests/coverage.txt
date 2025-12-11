@@ -1,0 +1,17 @@
+============================= test session starts =============================
+platform win32 -- Python 3.10.0, pytest-9.0.2, pluggy-1.6.0
+rootdir: C:\Users\roger\Documents\Projekte\eva-physics-based-machine-learning
+plugins: cov-7.0.0
+collected 4 items
+
+..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [100%]
+
+=============================== tests coverage ================================
+_______________ coverage: platform win32, python 3.10.0-final-0 _______________
+
+Name                                         Stmts   Miss  Cover
+----------------------------------------------------------------
+simulation\lattice_boltzmann_simulation.py      80      0   100%
+----------------------------------------------------------------
+TOTAL                                           80      0   100%
+============================== 4 passed in 0.28s ==============================

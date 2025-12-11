@@ -1,5 +1,5 @@
 """
-LatticeBoltzmannSimulation is a two-dimensional lattice-Boltzmann "wind tunnel" simulation
+Two-dimensional lattice-Boltzmann "wind tunnel" simulation
 This code is copied and adapted from:
 https://physics.weber.edu/schroeder/fluids/
 https://physics.weber.edu/schroeder/fluids/LatticeBoltzmannDemo.py.txt
