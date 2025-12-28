@@ -2,22 +2,26 @@
 platform win32 -- Python 3.10.0, pytest-9.0.2, pluggy-1.6.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-physics-based-machine-learning
 plugins: cov-7.0.0
-collected 24 items
+collected 37 items
 
-..\tests\operators\test_fourier_neuronal_operator.py ........            [ 33%]
-..\tests\simulation\test_curl_dataloader.py .......                      [ 62%]
-..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 79%]
+..\tests\operators\test_fourier_neuronal_operator.py ........            [ 21%]
+..\tests\operators\test_operators_helper.py ....                         [ 32%]
+..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 56%]
+..\tests\simulation\test_curl_dataloader.py .......                      [ 75%]
+..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 86%]
 ..\tests\simulation\test_simulation_helper.py .....                      [100%]
 
 =============================== tests coverage ================================
 _______________ coverage: platform win32, python 3.10.0-final-0 _______________
 
-Name                                         Stmts   Miss  Cover
-----------------------------------------------------------------
-operators\fourier_neuronal_operator.py          41      0   100%
-simulation\curl_dataloader.py                   30      0   100%
-simulation\lattice_boltzmann_simulation.py      80      0   100%
-simulation\simulation_helper.py                 34      0   100%
-----------------------------------------------------------------
-TOTAL                                          185      0   100%
-============================= 24 passed in 8.73s ==============================
+Name                                          Stmts   Miss  Cover
+-----------------------------------------------------------------
+operators\fourier_neuronal_operator.py           41      0   100%
+operators\operators_helper.py                    53      0   100%
+operators\unet_fourier_neuronal_operator.py      61      0   100%
+simulation\curl_dataloader.py                    30      0   100%
+simulation\lattice_boltzmann_simulation.py       80      0   100%
+simulation\simulation_helper.py                  34      0   100%
+-----------------------------------------------------------------
+TOTAL                                           299      0   100%
+============================= 37 passed in 15.06s =============================
