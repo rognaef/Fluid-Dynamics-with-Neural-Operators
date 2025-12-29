@@ -18,7 +18,7 @@ def generate_dataset(total_steps:int = 50000,
     print("Generated frames:", frames.shape)
 
     inputs = frames[:-1]; targets = frames[1:]
-    split = int(0.70 * len(inputs))
+    split = int(0.95 * len(inputs))
     train_x = inputs[:split]; train_y = targets[:split]
     test_x = inputs[split:]; test_y = targets[split:]
     mean = train_x.mean(); std = train_x.std()
