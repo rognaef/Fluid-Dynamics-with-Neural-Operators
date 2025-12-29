@@ -2,14 +2,14 @@
 platform win32 -- Python 3.10.0, pytest-9.0.2, pluggy-1.6.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-physics-based-machine-learning
 plugins: cov-7.0.0
-collected 41 items
+collected 40 items
 
-..\tests\operators\test_fourier_neuronal_operator.py ........            [ 19%]
-..\tests\operators\test_operators_helper.py ....                         [ 29%]
-..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 51%]
-..\tests\simulation\test_curl_dataloader.py .......                      [ 68%]
-..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 78%]
-..\tests\simulation\test_simulation_helper.py .....                      [ 90%]
+..\tests\operators\test_fourier_neuronal_operator.py ........            [ 20%]
+..\tests\operators\test_operators_helper.py ....                         [ 30%]
+..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 52%]
+..\tests\simulation\test_curl_dataloader.py .......                      [ 70%]
+..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 80%]
+..\tests\simulation\test_simulation_helper.py ....                       [ 90%]
 ..\tests\visualization\test_visualization.py ....                        [100%]
 
 =============================== tests coverage ================================
@@ -22,8 +22,8 @@ operators\operators_helper.py                    53      0   100%
 operators\unet_fourier_neuronal_operator.py      61      0   100%
 simulation\curl_dataloader.py                    30      0   100%
 simulation\lattice_boltzmann_simulation.py       80      0   100%
-simulation\simulation_helper.py                  34      0   100%
+simulation\simulation_helper.py                  30      0   100%
 visualization\visulization.py                    47      0   100%
 -----------------------------------------------------------------
-TOTAL                                           346      0   100%
-============================= 41 passed in 28.43s =============================
+TOTAL                                           342      0   100%
+============================= 40 passed in 8.03s ==============================

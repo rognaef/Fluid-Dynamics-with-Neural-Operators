@@ -46,11 +46,4 @@ def generate_dataset(total_steps:int = 50000,
 
 def get_barrier_mask() -> list[list[bool]]:
     lbm_state = lattice_boltzmann_simulation.init_lbm_small(lattice_boltzmann_simulation.height, lattice_boltzmann_simulation.width)
-    lbm_curl_history = []
-
-    # Burn-in
-    for _ in range(500):
-        lattice_boltzmann_simulation.stream(lbm_state)
-        lattice_boltzmann_simulation.collide(lbm_state)
-    
     return lbm_state["barrier"]

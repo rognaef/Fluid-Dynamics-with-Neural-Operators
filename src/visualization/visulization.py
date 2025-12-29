@@ -35,7 +35,7 @@ def animate_rollout(model:nn.Module,
     print(f"Frames recorded: {len(fno_rollout_history)}")
 
     # Setup Animation
-    fig, axes = plt.subplots(1, 2, figsize=(16, 6))
+    fig, axes = plt.subplots(1, 2, figsize=(20, 4))
     norm_val = max(
         np.max(np.abs(np.array(fno_rollout_history))),
         np.max(np.abs(np.array(gt_history)))

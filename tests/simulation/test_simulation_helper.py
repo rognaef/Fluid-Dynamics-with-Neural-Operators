@@ -85,23 +85,3 @@ def test_get_barrier_mask_shape_and_type(mock_lbm):
     assert len(barrier) == mock_lbm.height
     assert len(barrier[0]) == mock_lbm.width
     assert all(isinstance(cell, bool) for row in barrier for cell in row)
-
-def test_get_barrier_mask_calls_stream_and_collide(monkeypatch, mock_lbm):
-    stream_calls = {"count": 0}
-    collide_calls = {"count": 0}
-
-    def stream(state):
-        stream_calls["count"] += 1
-
-    def collide(state):
-        collide_calls["count"] += 1
-
-    mock_lbm.stream = stream
-    mock_lbm.collide = collide
-
-    monkeypatch.setattr(simulation.simulation_helper, "lattice_boltzmann_simulation", mock_lbm)
-
-    simulation.simulation_helper.get_barrier_mask()
-
-    assert stream_calls["count"] == 500
-    assert collide_calls["count"] == 500

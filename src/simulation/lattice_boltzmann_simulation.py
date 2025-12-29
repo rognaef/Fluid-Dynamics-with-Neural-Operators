@@ -32,7 +32,7 @@ def init_lbm_small(H, W):
     uy = (nN + nNE + nNW - nS - nSE - nSW) / rho
     barrier = np.zeros((H,W), bool)
     # small random shift of barrier midline for variability
-    mid = W//2 + np.random.randint(-3,4)
+    mid = W//2 # removed + np.random.randint(-3,4)
     barrier[(H//2)-8:(H//2)+8, mid] = True
     barrierN = np.roll(barrier,  1, axis=0)
     barrierS = np.roll(barrier, -1, axis=0)
