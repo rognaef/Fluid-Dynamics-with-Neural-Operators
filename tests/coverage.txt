@@ -2,14 +2,15 @@
 platform win32 -- Python 3.10.0, pytest-9.0.2, pluggy-1.6.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-physics-based-machine-learning
 plugins: cov-7.0.0
-collected 43 items
+collected 54 items
 
-..\tests\operators\test_fourier_neuronal_operator.py ........            [ 18%]
-..\tests\operators\test_operators_helper.py ....                         [ 27%]
-..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 48%]
-..\tests\simulation\test_curl_dataloader.py .......                      [ 65%]
-..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 74%]
-..\tests\simulation\test_simulation_helper.py ....                       [ 83%]
+..\tests\operators\test_cnn_operator.py ...........                      [ 20%]
+..\tests\operators\test_fourier_neuronal_operator.py ........            [ 35%]
+..\tests\operators\test_operators_helper.py ....                         [ 42%]
+..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 59%]
+..\tests\simulation\test_curl_dataloader.py .......                      [ 72%]
+..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 79%]
+..\tests\simulation\test_simulation_helper.py ....                       [ 87%]
 ..\tests\visualization\test_visualization.py .......                     [100%]
 
 =============================== tests coverage ================================
@@ -17,6 +18,7 @@ _______________ coverage: platform win32, python 3.10.0-final-0 _______________
 
 Name                                          Stmts   Miss  Cover
 -----------------------------------------------------------------
+operators\cnn_operator.py                        22      0   100%
 operators\fourier_neuronal_operator.py           41      0   100%
 operators\operators_helper.py                    53      0   100%
 operators\unet_fourier_neuronal_operator.py      61      0   100%
@@ -25,5 +27,5 @@ simulation\lattice_boltzmann_simulation.py       80      0   100%
 simulation\simulation_helper.py                  30      0   100%
 visualization\visulization.py                    86      0   100%
 -----------------------------------------------------------------
-TOTAL                                           381      0   100%
-============================= 43 passed in 8.25s ==============================
+TOTAL                                           403      0   100%
+============================= 54 passed in 8.87s ==============================
