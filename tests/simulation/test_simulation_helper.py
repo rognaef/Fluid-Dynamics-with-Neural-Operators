@@ -58,11 +58,11 @@ def test_generate_dataset_shapes(tmp_path, monkeypatch, mock_lbm):
     x_train, y_train = train["x"], train["y"]
     x_test, y_test = test["x"], test["y"]
 
-    # frames = 10 → inputs = 9 → 70% split = 6 train / 3 test
-    assert x_train.shape == (6, 4, 5)
-    assert y_train.shape == (6, 4, 5)
-    assert x_test.shape == (3, 4, 5)
-    assert y_test.shape == (3, 4, 5)
+    # frames = 10 → inputs = 9 → 95% split = 8 train / 1 test
+    assert x_train.shape == (8, 4, 5)
+    assert y_train.shape == (8, 4, 5)
+    assert x_test.shape == (1, 4, 5)
+    assert y_test.shape == (1, 4, 5)
 
 def test_generate_dataset_normalization(tmp_path, monkeypatch, mock_lbm):
     monkeypatch.chdir(tmp_path)

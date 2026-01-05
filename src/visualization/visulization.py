@@ -100,3 +100,94 @@ def animate_rollout(model:nn.Module,
     path = f"visualization/animated_rollout_{model_name}.gif"
     anim.save(path, writer="ffmpeg", fps=20);
     print(f"Saved animation: {path}")
+
+def animate_direct_predictions(model: nn.Module,
+                               model_name: str,
+                               test_x: torch.Tensor,
+                               test_y: torch.Tensor):
+    device = next(model.parameters()).device
+    T, H, W = test_x.shape[0], test_x.shape[-2], test_x.shape[-1]
+
+    model.eval()
+
+    preds = []
+    gts = []
+
+    with torch.no_grad():
+        for t in range(T):
+            x_t = test_x[t:t+1].to(device)   # (1, C, H, W) or similar
+            y_hat = model(x_t)
+
+            preds.append(y_hat.squeeze().cpu().numpy())
+            gts.append(test_y[t].squeeze().cpu().numpy())
+
+    print(f"Frames recorded: {len(preds)}")
+
+    # Visualization
+    fig, axes = plt.subplots(1, 2, figsize=(20, 4))
+
+    norm_val = max(
+        np.max(np.abs(np.array(preds))),
+        np.max(np.abs(np.array(gts)))
+    )
+
+    im_pred = axes[0].imshow(
+        preds[0],
+        origin="lower",
+        cmap="jet",
+        vmin=-norm_val,
+        vmax=norm_val,
+        interpolation="none"
+    )
+    axes[0].set_title("Model Prediction")
+
+    im_gt = axes[1].imshow(
+        gts[0],
+        origin="lower",
+        cmap="jet",
+        vmin=-norm_val,
+        vmax=norm_val,
+        interpolation="none"
+    )
+    axes[1].set_title("Ground Truth")
+
+    fig.colorbar(im_pred, ax=axes[0], fraction=0.046, pad=0.04)
+    fig.colorbar(im_gt, ax=axes[1], fraction=0.046, pad=0.04)
+
+    # Barrier overlay
+    barrier = get_barrier_mask()
+    if barrier.shape != (H, W):
+        barrier = torch.from_numpy(barrier).float()
+        barrier = torch.nn.functional.interpolate(
+            barrier[None, None],
+            size=(H, W),
+            mode="nearest"
+        )[0, 0].bool().numpy()
+
+    bimg = np.zeros((H, W, 4), np.uint8)
+    bimg[barrier, 3] = 255
+
+    axes[0].imshow(bimg, origin="lower", interpolation="none")
+    axes[1].imshow(bimg, origin="lower", interpolation="none")
+
+    time_text = fig.suptitle("Time Step: 0", fontsize=16)
+
+    # Animation update
+    def update(frame_idx):
+        im_pred.set_array(preds[frame_idx])
+        im_gt.set_array(gts[frame_idx])
+        time_text.set_text(f"Time Step: {frame_idx}")
+        return im_pred, im_gt, time_text
+
+    anim = animation.FuncAnimation(
+        fig,
+        update,
+        frames=T,
+        interval=50,
+        blit=False
+    )
+
+    path = f"visualization/animated_direct_{model_name}.gif"
+    anim.save(path, writer="ffmpeg", fps=20)
+
+    print(f"Saved animation: {path}")
