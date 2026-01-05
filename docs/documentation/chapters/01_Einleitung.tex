@@ -1,5 +1,22 @@
 \section{Einleitung}
 \label{sec:Einleitung}
 
-...
+Die numerische Simulation von Strömungsprozessen ist ein zentrales Werkzeug in Wissenschaft und Ingenieurwesen. 
+Sie findet Anwendung in zahlreichen Bereichen, darunter die Modellierung von Umweltprozessen, Klimaprozessen, biologischer Strömungen und technischen Systemen. 
+Klassische Verfahren der numerischen Strömungsmechanik basieren auf der direkten Lösung der zugrunde liegenden partiellen Differentialgleichungen, insbesondere der Navier-Stokes-Gleichungen. 
+Obwohl diese Methoden eine hohe physikalische Genauigkeit gewährleisten, sind sie insbesondere bei zeitabhängigen, hochaufgelösten oder parametrisierten Problemstellungen mit einem erheblichen Rechenaufwand verbunden \cite{kruger_lattice_2017}.
 
+Eine alternative Herangehensweise zur Strömungssimulation stellt die Lattice-Boltzmann-Methode (LBM) dar.
+Im Gegensatz zu makroskopischen Lösungsansätzen basiert die LBM auf einer mesoskopischen Beschreibung der Fluiddynamik und modelliert die zeitliche Entwicklung von Teilchenverteilungsfunktionen auf einem diskreten Gitter. 
+Durch ihre lokale Kollisions- und Streaming-Struktur eignet sich die LBM besonders gut für hochparallele Berechnungen und die Simulation komplexer Geometrien. 
+Trotz dieser Vorteile erfordert auch die LBM bei großen Simulationsdomänen oder umfangreichen Parameterscans erhebliche Rechenressourcen \cite{succi_lattice_2001, guo_lattice_2014}.
+
+Vor diesem Hintergrund hat sich Machine Learning als vielversprechender Ansatz zur Beschleunigung und Approximation numerischer Simulationen etabliert. 
+Insbesondere der Bereich des Physics-Informed Machine Learning (PIML) verfolgt das Ziel, physikalisches Vorwissen gezielt in datengetriebene Modelle zu integrieren, um deren Generalisierungsfähigkeit, Daten­effizienz und physikalische Konsistenz zu verbessern. 
+Anstatt ausschließlich punktweise Abbildungen zu lernen, können moderne Ansätze kontinuierliche Abbildungen zwischen Funktionsräumen approximieren.
+
+Einen besonders vielversprechenden Ansatz stellen dabei neuronale Operatoren dar. 
+Im Gegensatz zu klassischen neuronalen Netzen, wie etwa Convolutional Neural Networks (CNNs), die auf diskreten Gittern arbeiten, lernen neuronale Operatoren direkte Abbildungen zwischen Eingangs- und Ausgangsfeldern. 
+Der Fourier Neural Operator (FNO) nutzt hierfür eine spektrale Darstellung im Fourierraum, um globale Abhängigkeiten effizient zu modellieren und eine auflösungsunabhängige Approximation zu ermöglichen. 
+Der U-Fourier Neural Operator (UFNO) erweitert dieses Konzept durch hierarchische U-Net-Strukturen, welche globale spektrale Informationen mit lokalen räumlichen Details kombinieren. 
+Diese Eigenschaften machen neuronale Operatoren besonders geeignet für die Modellierung komplexer Strömungsphänomene \cite{kovachki_neural_2021, li_fourier_2021, wen_u-fno_2022}.
