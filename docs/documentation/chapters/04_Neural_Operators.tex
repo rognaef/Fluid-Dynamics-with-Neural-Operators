@@ -1,4 +1,72 @@
 \section{Neural Operators}
 \label{Sec:Neural Operators}
 
-...
+Neuronale Operatoren stellen eine Klasse von Machine-Learning-Methoden dar, die darauf abzielen, Abbildungen zwischen Funktionsräumen zu erlernen. 
+Im Gegensatz zu klassischen neuronalen Netzen, wie etwa Convolutional Neural Networks (CNNs), die Abbildungen zwischen endlichdimensionalen Vektorräumen approximieren, lernen neuronale Operatoren direkt die Lösungsmappinge parametrischer partieller Differentialgleichungen. 
+Dadurch eignen sie sich besonders für Anwendungen im Bereich der numerischen Simulation und des Physics-Informed Machine Learning \cite{kovachki_neural_2021}.
+
+Im Kontext von Strömungssimulationen erlauben neuronale Operatoren die Approximation der Abbildung von Eingangsgrößen wie Anfangs- oder Randbedingungen auf vollständige Strömungsfelder.
+Insbesondere der Fourier Neural Operator (FNO) und dessen Erweiterung, der U-Fourier Neural Operator (UFNO), haben sich als leistungsfähige Ansätze zur Modellierung komplexer physikalischer Systeme etabliert \cite{li_fourier_2021, wen_u-fno_2022}.
+
+\subsection{Neural Operator}
+
+Sei $\mathcal{A}$ ein Operator, der eine Abbildung zwischen zwei Funktionsräumen beschreibt,
+\begin{equation}
+\mathcal{A} : a(\mathbf{x}) \mapsto u(\mathbf{x}),
+\end{equation}
+wobei $a(\mathbf{x})$ eine Eingabefunktion (z.\,B. Koeffizienten, Randbedingungen oder Quellterme) und $u(\mathbf{x})$ die gesuchte Lösungsfunktion (z.B. Geschwindigkeits- oder Druckfeld) bezeichnet. 
+Ziel des Neural Operators ist es, eine parametrisierte Approximation $\mathcal{A}_\theta$ zu finden, die diese Abbildung für eine Vielzahl unterschiedlicher Eingabefunktionen zuverlässig approximiert \cite{kovachki_neural_2021}.
+
+Im Gegensatz zu klassischen Gitternetzverfahren ist die gelernte Operatorapproximation unabhängig von der räumlichen Auflösung der Diskretisierung. 
+Dies ermöglicht eine Generalisierung auf neue Gitter und Domänen, sofern die zugrunde liegenden physikalischen Strukturen erhalten bleiben \cite{kovachki_neural_2021}.
+
+\subsection{Fourier Neural Operator}
+
+Der Fourier Neural Operator (FNO) ist ein neuronaler Operator, der nichtlokale Abhängigkeiten mithilfe einer spektralen Darstellung im Fourierraum modelliert (siehe Abbildung \ref{fig:FNO}). 
+Der zentrale Baustein des FNO ist eine Fourier-Schicht, welche die Eingabefunktion zunächst mittels diskreter Fourier-Transformation (DFT) in den Frequenzraum überführt \cite{li_fourier_2021}.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=12cm]{images/FNO.png}
+	\vspace{2mm}
+	\caption[Fourier Neural Operator~\cite{wen_u-fno_2022}]{Aufbau eines Fourier Neural Operators~\cite{wen_u-fno_2022}.}
+	\label{fig:FNO}	
+\end{figure}
+
+Eine einzelne Fourier-Schicht lässt sich wie folgt beschreiben:
+\begin{equation}
+\mathcal{F}^{-1} \left( R \cdot \mathcal{F}(u) \right),
+\end{equation}
+wobei $\mathcal{F}$ und $\mathcal{F}^{-1}$ die Fourier- bzw. inverse Fourier-Transformation darstellen und $R$ eine lernbare lineare Transformation im Frequenzraum ist. 
+In der Praxis wird nur eine begrenzte Anzahl niedriger Frequenzmoden berücksichtigt, wodurch der Rechenaufwand reduziert und eine Glättung hochfrequenter Störungen erreicht wird \cite{rahman_learning_2022}.
+
+Durch die Kombination mehrerer Fourier-Schichten mit punktweisen nichtlinearen Transformationen entsteht ein tiefes Netzwerk, das globale Abhängigkeiten effizient erfassen kann. 
+Der FNO ist dabei unabhängig von der räumlichen Auflösung der Eingabedaten und eignet sich somit besonders für die Approximation parametrischer partieller Differentialgleichungen \cite{rahman_learning_2022}.
+
+\subsection{U-Fourier Neural Operator}
+
+Der U-Fourier Neural Operator (UFNO) stellt eine Erweiterung des FNO dar, die zusätzliche lokale Skaleninformationen berücksichtigt. 
+Während der FNO primär globale Abhängigkeiten über den Fourierraum erfasst, kombiniert der UFNO dieses spektrale Operatorlernen mit einer hierarchischen Encoder-Decoder-Struktur (siehe Abbildung \ref{fig:UFNO}), ähnlich einem U-Net \cite{wen_u-fno_2022, rahman_learning_2022}.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=12cm]{images/UFNO.png}
+	\vspace{2mm}
+	\caption[U-Fourier Neural Operator~\cite{wen_u-fno_2022}]{Aufbau eines U-Fourier Neural Operators, welcher den Fourier Neuronal Operator um eine Encoder-Decoder-Struktur erweitert~\cite{wen_u-fno_2022}.}
+	\label{fig:UFNO}	
+\end{figure}
+
+Der UFNO integriert Fourier-Schichten in den verschiedenen Auflösungsebenen des Netzwerks. 
+Dadurch können sowohl globale Strömungsstrukturen als auch lokale Details, wie Grenzschichten oder Wirbel, effizient modelliert werden.
+Insbesondere bei komplexen Strömungsfeldern mit stark lokalisierten Phänomenen zeigt der UFNO gegenüber dem klassischen FNO verbesserte Approximationseigenschaften \cite{wen_u-fno_2022}.
+
+Die Kombination aus spektraler Operatorapproximation und multiskaliger räumlicher Verarbeitung macht den UFNO zu einem leistungsfähigen Werkzeug für die Modellierung physikalischer Systeme.
+
+\subsection{Vergleich zu klassischen neuronalen Netzen}
+
+Im Vergleich zu klassischen CNNs bieten neuronale Operatoren mehrere Vorteile.
+Während CNNs stark von der zugrunde liegenden Gitterauflösung abhängig sind und primär lokale Faltungsoperationen nutzen, erfassen FNO und UFNO nichtlokale Abhängigkeiten explizit. 
+Zudem erlauben neuronale Operatoren eine bessere Generalisierung auf neue Diskretisierungen und Parameterbereiche \cite{kovachki_neural_2021}.
+
+Diese Eigenschaften sind insbesondere im Kontext von Strömungssimulationen relevant, da physikalische Prozesse häufig durch globale Wechselwirkungen geprägt sind. 
+Neuronale Operatoren stellen somit eine vielversprechende Alternative zu klassischen Deep-Learning-Architekturen dar.
