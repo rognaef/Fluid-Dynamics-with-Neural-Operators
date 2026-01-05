@@ -3,7 +3,7 @@ import torch.nn.functional as F
 
 
 class CNN2d(nn.Module):
-    def __init__(self, width):
+    def __init__(self, modes_h, modes_w, width):
         super().__init__()
 
         # Lift input (equivalent to fc0)

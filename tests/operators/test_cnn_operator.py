@@ -4,7 +4,7 @@ from operators.cnn_operator import CNN2d
 
 @pytest.fixture
 def cnn_model():
-    return CNN2d(width=32)
+    return CNN2d(modes_h=8, modes_w=8, width=32)
 
 
 @pytest.fixture
@@ -43,14 +43,14 @@ def test_cnn_has_parameters(cnn_model):
 
 @pytest.mark.parametrize("batch_size", [1, 2, 8])
 def test_cnn_batch_sizes(batch_size):
-    model = CNN2d(width=16)
+    model = CNN2d(modes_h=8, modes_w=8, width=16)
     x = torch.randn(batch_size, 1, 16, 16)
     y = model(x)
     assert y.shape == x.shape
 
 @pytest.mark.parametrize("device", ["cpu"] + (["cuda"] if torch.cuda.is_available() else []))
 def test_cnn_device(device):
-    model = CNN2d(width=16).to(device)
+    model = CNN2d(modes_h=8, modes_w=8, width=16).to(device)
     x = torch.randn(2, 1, 16, 16).to(device)
     y = model(x)
     assert y.device.type == device
