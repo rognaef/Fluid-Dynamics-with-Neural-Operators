@@ -1,4 +1,69 @@
-\section{Fluid Dynamics}
-\label{Sec:Fluid Dynamics}
+\section{Lattice-Boltzmann-Methode}
+\label{Sec:Lattice-Boltzmann-Methode}
 
-... ~\cite{noauthor_fluid_nodate}
+Die Lattice-Boltzmann-Methode (LBM) ist ein numerisches Verfahren zur Simulation von Strömungsprozessen, das sich grundlegend von klassischen Ansätzen der Computational Fluid Dynamics (CFD) unterscheidet. 
+Anstatt die makroskopischen Navier--Stokes-Gleichungen direkt zu diskretisieren, basiert die LBM auf einer mesoskopischen Beschreibung der Fluiddynamik. 
+Sie modelliert die zeitliche Entwicklung von Teilchenverteilungsfunktionen, deren kollektives Verhalten die makroskopischen Strömungsgrößen wie Dichte und Geschwindigkeit reproduziert \cite{succi_lattice_2001, chen_lattice_1998}.
+
+\subsection{Grundidee und kinetische Beschreibung}
+
+Die theoretische Grundlage der LBM bildet die Boltzmann-Gleichung, welche die statistische Verteilung von Teilchen im Phasenraum beschreibt. 
+In der LBM wird diese Gleichung vereinfacht, indem Raum, Zeit und Geschwindigkeitsraum diskretisiert werden. 
+Die Fluiddynamik wird dabei durch eine endliche Anzahl diskreter Geschwindigkeiten auf einem regelmäßigen Gitter approximiert.
+
+Die zentrale Größe der LBM ist die Teilchenverteilungsfunktion
+\begin{equation}
+f_i(\mathbf{x}, t),
+\end{equation}
+die angibt, wie viele Teilchen sich zum Zeitpunkt $t$ am Ort $\mathbf{x}$ mit der zugehörigen diskreten Geschwindigkeit $\mathbf{c}_i$ bewegen. 
+Die zeitliche Entwicklung dieser Verteilungsfunktionen wird durch aufeinanderfolgende Streaming- und Kollisionsschritte beschrieben.
+
+\subsection{Kollisions- und Streaming-Schritt}
+
+Die allgemeine Evolutionsgleichung der LBM lässt sich schreiben als:
+\begin{equation}
+f_i(\mathbf{x} + \mathbf{c}_i \Delta t, t + \Delta t) =
+f_i(\mathbf{x}, t) + \Omega_i(\mathbf{x}, t),
+\end{equation}
+wobei $\Omega_i$ den Kollisionsoperator beschreibt. 
+In vielen Anwendungen wird der BGK-Kollisionsoperator (Bhatnagar--Gross--Krook) verwendet, der eine Relaxation der Verteilungsfunktionen in Richtung eines lokalen Gleichgewichts annimmt \cite{he_lattice_1997}:
+\begin{equation}
+\Omega_i = -\frac{1}{\tau} \left( f_i - f_i^{\text{eq}} \right),
+\end{equation}
+wobei $\tau$ die Relaxationszeit ist und $f_i^{\text{eq}}$ die Gleichgewichtsverteilungsfunktion darstellt.
+
+Der Streaming-Schritt beschreibt den Transport der Verteilungsfunktionen entlang der diskreten Geschwindigkeitsrichtungen, während der Kollisionsschritt lokale Wechselwirkungen zwischen den Teilchen modelliert (siehe Abbildung \ref{fig:Lattice_boltzmann_3steps}). 
+Diese klare Trennung führt zu einer hohen numerischen Effizienz und guten Parallelisierbarkeit der Methode.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=3cm]{images/Lattice_boltzmann_3steps.png}
+	\vspace{2mm}
+	\caption[Kollisions- und Streaming-Schritt~\cite{debenben_english_2016}]{Kollisions- und Streaming-Schritt~\cite{debenben_english_2016}}
+	\label{fig:Lattice_boltzmann_3steps}	
+\end{figure}
+
+\subsection{Diskrete Gittermodelle und makroskopische Größen}
+
+In der Praxis werden standardisierte diskrete Geschwindigkeitsmodelle verwendet, wie etwa das D2Q9-Modell für zweidimensionale Strömungen oder das D3Q19-Modell für dreidimensionale Simulationen. 
+Dabei steht ``D'' für die Raumdimension und ``Q'' für die Anzahl diskreter Geschwindigkeiten.
+Die makroskopischen Strömungsgrößen ergeben sich als Momente der Verteilungsfunktionen \cite{kruger_lattice_2017}:
+\begin{equation}
+\rho = \sum_i f_i, \qquad
+\mathbf{u} = \frac{1}{\rho} \sum_i f_i \mathbf{c}_i.
+\end{equation}
+Hierbei beschreibt $\rho$ die lokale Teilchendichte, während $\mathbf{u}$ die
+gemittelte Geschwindigkeit des Fluids darstellt, die sich aus der gewichteten
+Summe der diskreten Geschwindigkeiten $\mathbf{c}_i$ ergibt.
+
+Unter geeigneten Annahmen lässt sich zeigen, dass die LBM im hydrodynamischen Grenzfall die inkompressiblen Navier--Stokes-Gleichungen reproduziert. 
+Die kinematische Viskosität ist dabei direkt mit der Relaxationszeit $\tau$ verknüpft \cite{he_lattice_1997}.
+
+\subsection{Vorteile und Anwendungsbereiche}
+
+Die Lattice-Boltzmann-Methode zeichnet sich durch mehrere Vorteile aus. 
+Aufgrund ihrer lokalen Struktur eignet sie sich besonders gut für hochparallele Implementierungen auf modernen Rechnerarchitekturen. 
+Zudem lassen sich komplexe Geometrien und Randbedingungen, beispielsweise mittels Bounce-Back-Verfahren, vergleichsweise einfach umsetzen \cite{aidun_lattice-boltzmann_2010}.
+
+Die LBM findet Anwendung in der Simulation laminaren und turbulenten Strömungen, in Mehrphasen- und Mehrkomponentenströmungen sowie in porösen Medien und mikrofluidischen Systemen. 
+Trotz dieser Vorteile bleibt der Rechenaufwand bei hochaufgelösten Simulationen oder umfangreichen Parameterscans hoch, was die Motivation für surrogate und datengetriebene Modelle verstärkt \cite{chang_application_2013}.
