@@ -1,9 +1,11 @@
+import os
 import torch
 import torch.nn as nn
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.animation as animation
 from simulation.simulation_helper import get_barrier_mask
+from tensorboard.backend.event_processing import event_accumulator
 
 def animate_rollout(model:nn.Module,
                     model_name:str,
@@ -97,7 +99,7 @@ def animate_rollout(model:nn.Module,
         blit=False
     )
 
-    path = f"visualization/animated_rollout_{model_name}.gif"
+    path = f"../docs/images/animated_rollout_{model_name}.gif"
     anim.save(path, writer="ffmpeg", fps=20);
     print(f"Saved animation: {path}")
 
@@ -187,7 +189,124 @@ def animate_direct_predictions(model: nn.Module,
         blit=False
     )
 
-    path = f"visualization/animated_direct_{model_name}.gif"
+    path = f"../docs/images/animated_direct_{model_name}.gif"
     anim.save(path, writer="ffmpeg", fps=20)
 
     print(f"Saved animation: {path}")
+
+def plot_loss_from_multiple_models(
+    root_logdir: str,
+    out_path: str,
+    train_tag: str = "Loss/train_epoch",
+    test_tag: str = "Loss/test_epoch",
+    dpi: int = 300,
+    log_scale: bool = True,
+):
+    """
+    Plot train/test loss curves (mean ± std) for multiple models.
+
+    Args:
+        root_logdir: e.g. 'data/runs'
+        out_path: path to save PNG
+        train_tag: scalar tag for training loss
+        test_tag: scalar tag for test loss
+    """
+
+    model_dirs = sorted(
+        d for d in os.listdir(root_logdir)
+        if os.path.isdir(os.path.join(root_logdir, d))
+    )
+
+    if not model_dirs: raise RuntimeError(f"No models found in {root_logdir}")
+
+    plt.figure(figsize=(8, 6))
+
+    for model_name in model_dirs:
+        model_path = os.path.join(root_logdir, model_name)
+
+        run_dirs = sorted(
+            d for d in os.listdir(model_path)
+            if os.path.isdir(os.path.join(model_path, d))
+        )
+
+        train_curves = []
+        test_curves = []
+
+        for run in run_dirs:
+            run_path = os.path.join(model_path, run)
+            ea = event_accumulator.EventAccumulator(run_path)
+            ea.Reload()
+
+            tags = ea.Tags()["scalars"]
+            if train_tag not in tags or test_tag not in tags:
+                continue
+
+            train_events = ea.Scalars(train_tag)
+            test_events = ea.Scalars(test_tag)
+
+            train_curves.append([e.value for e in train_events])
+            test_curves.append([e.value for e in test_events])
+
+        if not train_curves:
+            print(f"⚠️ Skipping {model_name}: no valid runs")
+            continue
+
+        # --- Align lengths ---
+        min_len = min(
+            min(len(c) for c in train_curves),
+            min(len(c) for c in test_curves),
+        )
+
+        train_curves = np.array([c[:min_len] for c in train_curves])
+        test_curves = np.array([c[:min_len] for c in test_curves])
+
+        epochs = np.arange(min_len)
+
+        # --- Statistics ---
+        train_mean = train_curves.mean(axis=0)
+        train_std = train_curves.std(axis=0)
+
+        test_mean = test_curves.mean(axis=0)
+        test_std = test_curves.std(axis=0)
+
+        # --- Plot ---
+        plt.plot(
+            epochs,
+            train_mean,
+            label=f"{model_name} (train)",
+            linewidth=2,
+        )
+        plt.fill_between(
+            epochs,
+            train_mean - train_std,
+            train_mean + train_std,
+            alpha=0.2,
+        )
+
+        plt.plot(
+            epochs,
+            test_mean,
+            linestyle="--",
+            label=f"{model_name} (test)",
+            linewidth=2,
+        )
+        plt.fill_between(
+            epochs,
+            test_mean - test_std,
+            test_mean + test_std,
+            alpha=0.2,
+        )
+
+    plt.xlabel("Epoch")
+    plt.ylabel("MSE Loss")
+
+    if log_scale: plt.yscale("log")
+
+    plt.legend()
+    plt.grid(True, alpha=0.3)
+    plt.tight_layout()
+
+    out_dir = os.path.dirname(out_path)
+    if out_dir:  os.makedirs(out_dir, exist_ok=True); plt.savefig(out_path, dpi=dpi); plt.close()
+
+    print(f"Saved comparison plot → {out_path}")
