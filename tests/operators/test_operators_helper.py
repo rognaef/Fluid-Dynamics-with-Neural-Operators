@@ -3,8 +3,9 @@ import torch
 import pytest
 import torch.nn as nn
 from torch.utils.data import DataLoader, TensorDataset
+import numpy as np
 
-from operators.operators_helper import train, load_model
+from operators.operators_helper import train, load_model, compute_model_metrics_full
 
 class DummyModel(nn.Module):
     def __init__(self, modes_h=4, modes_w=4, width=8):
@@ -54,6 +55,23 @@ def test_train_saves_model(dataloaders):
     )
 
     assert os.path.exists("models/test_model.pt")
+
+@pytest.fixture
+def dummy_model():
+    """A simple linear model that just adds 1 to input."""
+    class Model(torch.nn.Module):
+        def forward(self, x):
+            return x + 1
+    return Model()
+
+@pytest.fixture
+def dummy_data():
+    """Creates small dummy input/output tensors"""
+    # 5 frames, 1 channel, 4x4 images
+    test_x = torch.zeros((5, 1, 4, 4))
+    # Ground truth is all ones
+    test_y = torch.ones((5, 4, 4))
+    return test_x, test_y
 
 def test_load_model_forward(dataloaders):
     train_loader, test_loader = dataloaders
@@ -122,3 +140,27 @@ def test_tensorboard_logs_created(dataloaders):
     )
 
     assert os.path.exists("data/runs")
+
+def test_metrics_runs(dummy_model, dummy_data):
+    model = dummy_model
+    test_x, test_y = dummy_data
+
+    results = compute_model_metrics_full(model, test_x, test_y, device=torch.device("cpu"))
+
+    
+    # Check that all keys exist
+    expected_keys = {"MSE", "MAE", "Max Error", "Relative L2", "SSIM"}
+    assert expected_keys.issubset(results.keys()), "Missing metric keys"
+
+def test_metrics_shape(dummy_model):
+    # Random input/output
+    model = dummy_model
+    test_x = torch.randn((3, 1, 8, 8))
+    test_y = torch.randn((3, 8, 8))
+
+    results = compute_model_metrics_full(model, test_x, test_y, device=torch.device("cpu"))
+
+
+    # All metrics should be scalar floats
+    for value in results.values():
+        assert isinstance(value, float)

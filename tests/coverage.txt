@@ -2,15 +2,15 @@
 platform win32 -- Python 3.10.0, pytest-9.0.2, pluggy-1.6.0
 rootdir: C:\Users\roger\Documents\Projekte\eva-physics-based-machine-learning
 plugins: cov-7.0.0
-collected 59 items
+collected 61 items
 
 ..\tests\operators\test_cnn_operator.py ...........                      [ 18%]
-..\tests\operators\test_fourier_neuronal_operator.py ........            [ 32%]
-..\tests\operators\test_operators_helper.py ....                         [ 38%]
-..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 54%]
-..\tests\simulation\test_curl_dataloader.py .......                      [ 66%]
-..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 72%]
-..\tests\simulation\test_simulation_helper.py ....                       [ 79%]
+..\tests\operators\test_fourier_neuronal_operator.py ........            [ 31%]
+..\tests\operators\test_operators_helper.py ......                       [ 40%]
+..\tests\operators\test_unet_fourier_neuronal_operator.py .........      [ 55%]
+..\tests\simulation\test_curl_dataloader.py .......                      [ 67%]
+..\tests\simulation\test_lattice_boltzmann_simulation.py ....            [ 73%]
+..\tests\simulation\test_simulation_helper.py ....                       [ 80%]
 ..\tests\visualization\test_visualization.py ............                [100%]
 
 =============================== tests coverage ================================
@@ -20,12 +20,12 @@ Name                                          Stmts   Miss  Cover
 -----------------------------------------------------------------
 operators\cnn_operator.py                        22      0   100%
 operators\fourier_neuronal_operator.py           41      0   100%
-operators\operators_helper.py                    53      0   100%
+operators\operators_helper.py                    86      0   100%
 operators\unet_fourier_neuronal_operator.py      61      0   100%
 simulation\curl_dataloader.py                    30      0   100%
 simulation\lattice_boltzmann_simulation.py       80      0   100%
 simulation\simulation_helper.py                  30      0   100%
 visualization\visulization.py                   132      0   100%
 -----------------------------------------------------------------
-TOTAL                                           449      0   100%
-============================= 59 passed in 13.10s =============================
+TOTAL                                           482      0   100%
+============================= 61 passed in 28.45s =============================
