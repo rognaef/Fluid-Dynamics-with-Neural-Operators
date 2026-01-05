@@ -95,12 +95,12 @@ def animate_rollout(model:nn.Module,
         fig,
         update,
         frames=len(fno_rollout_history),
-        interval=50,
+        interval=5,
         blit=False
     )
 
     path = f"../docs/images/animated_rollout_{model_name}.gif"
-    anim.save(path, writer="ffmpeg", fps=20);
+    anim.save(path, writer="ffmpeg", fps=200);
     print(f"Saved animation: {path}")
 
 def animate_direct_predictions(model: nn.Module,
@@ -185,12 +185,12 @@ def animate_direct_predictions(model: nn.Module,
         fig,
         update,
         frames=T,
-        interval=50,
+        interval=5,
         blit=False
     )
 
     path = f"../docs/images/animated_direct_{model_name}.gif"
-    anim.save(path, writer="ffmpeg", fps=20)
+    anim.save(path, writer="ffmpeg", fps=200)
 
     print(f"Saved animation: {path}")
 

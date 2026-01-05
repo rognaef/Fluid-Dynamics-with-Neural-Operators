@@ -113,7 +113,7 @@ def test_animate_rollout_smoke(
         args, kwargs = instance.save.call_args
 
         assert args[0].endswith("../docs/images/animated_rollout_.gif")
-        assert kwargs["fps"] == 20
+        assert kwargs["fps"] == 200
 
 def test_model_called_multiple_times(
     rollout_data,
@@ -206,7 +206,7 @@ def test_animate_direct_predictions_smoke(
 
         args, kwargs = instance.save.call_args
         assert args[0].endswith("../docs/images/animated_direct_.gif")
-        assert kwargs["fps"] == 20
+        assert kwargs["fps"] == 200
 
 def test_model_called_each_timestep_direct(
     rollout_data,
