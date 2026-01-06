@@ -114,7 +114,7 @@ def compute_model_metrics_full(model: torch.nn.Module,
             preds.append(y_hat.squeeze().cpu().numpy())
 
     preds = np.array(preds)        # (T, H, W)
-    gts = test_y.cpu().numpy()     # (T, H, W)
+    gts = test_y.squeeze().cpu().numpy()     # (T, H, W)
 
     # Initialize metrics
     mse_list = []
@@ -135,7 +135,6 @@ def compute_model_metrics_full(model: torch.nn.Module,
         H, W = y_true.shape
         if min(H, W) >= 7: ssim_val = ssim(y_true_norm, y_pred_norm, data_range=data_range)
         else: ssim_val = ssim(y_true_norm, y_pred_norm, win_size=3, data_range=data_range)
-
         ssim_list.append(ssim_val)
 
     results = {

@@ -52,7 +52,7 @@ def animate_rollout(model:nn.Module,
         vmax=norm_val,
         interpolation="none"
     )
-    axes[0].set_title("FNO Prediction (Vorticity)")
+    axes[0].set_title("Model Prediction")
 
     im_gt = axes[1].imshow(
         gt_history[0],
@@ -62,7 +62,7 @@ def animate_rollout(model:nn.Module,
         vmax=norm_val,
         interpolation="none"
     )
-    axes[1].set_title("Ground Truth (Vorticity)")
+    axes[1].set_title("Ground Truth")
 
     fig.colorbar(im_fno, ax=axes[0], fraction=0.046, pad=0.04)
     fig.colorbar(im_gt, ax=axes[1], fraction=0.046, pad=0.04)
