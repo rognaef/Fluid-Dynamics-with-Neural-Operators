@@ -1,4 +1,151 @@
-\section{Results}
-\label{Sec:Results}
+\section{Experiments}
+\label{Sec:Experiments}
 
-...
+Als Experiment soll eine 2D-Fluidsimulation von einem Surrogatmodell gelernt werden.
+Die Lattice-Boltzmann-Methode wird dabei verwendet um die Simulationsdaten zu generieren.
+Mit einem Convolutional Neural Network (CNN), einem Fourier Neural Operator (FNO) und einem U-Fourier Neural Operator (UFNO) sollen diese dann approximiert werden.
+
+\subsection{Dataset: Lattice-Boltzmann-Methode}
+
+Mit der Lattice-Boltzmann-Methode wird der Fluss einer Flüssigkeit um eine Barriere im zweidimensionalen Raum simuliert (siehe Abbildung \ref{fig:LBM_simulation}).
+Dabei fliesst die Flüssigkeit von links nach rechts und erzeugt hinter der Barriere einen turbulenten Strom.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=10cm]{images/LBM_simulation.png}
+	\vspace{2mm}
+	\caption[2D-Fluidsimulation einer schwarzen Barriere mit der Lattice-Boltzmann-Methode. Die Flüssigkeitskrümmung im Uhrzeigersinn ist blau dargestellt, während die Krümmung gegen den Uhrzeigersinn rot dargestellt wird.~\cite{noauthor_fluid_nodate}.]{2D-Fluidsimulation einer schwarzen Barriere mit der Lattice-Boltzmann-Methode. Die Flüssigkeitskrümmung im Uhrzeigersinn ist blau dargestellt, während die Krümmung gegen den Uhrzeigersinn rot dargestellt wird.~\cite{noauthor_fluid_nodate}.}
+	\label{fig:LBM_simulation}	
+\end{figure}
+
+Als Trainingsdaten werden die ersten 47'500 Simulationsschritte verwendet, ohne dass eine Augmentation der Barriere o.ä. erfolgt.
+Die Testdaten bestehen aus den folgenden 2'500 Simulationsschritten.
+
+\subsection{Architektur: Neural Operators}
+In den Experimenten wurden ein Convolutional Neural Network (CNN) sowie Neural-Operator-basierte Modelle
+in Form von Fourier Neural Operators (FNO) und U-Fourier Neural Operators (UFNO) untersucht.
+Alle Architekturen sind darauf ausgelegt, Abbildungen zwischen räumlich diskretisierten Feldern zu lernen.
+Eine Zusammenfassung der Architektur, welche CNN, FNO und UFNO teilen, ist in der Tabelle \ref{tab:no_tree_architecture} zu sehen.
+
+\begin{table}[htb!]
+\centering
+\caption{Architektur der Neural Operators}
+\label{tab:no_tree_architecture}
+\begin{tabular}{l l l}
+\hline
+\textbf{Layer (type:depth-idx)} & \textbf{Output Shape} & \textbf{Param \#} \\
+\hline
+NeuralOperator2d & & \\
+|-- Linear: 1-1 & [1, 80, 200, 16] & 32 \\
+|-- SpectralConv2d: 1-2 & [1, 16, 80, 200] & 32,768 \\
+|-- Conv2d: 1-3 & [1, 16, 80, 200] & 272 \\
+|-- SpectralConv2d: 1-4 & [1, 16, 80, 200] & 32,768 \\
+|-- Conv2d: 1-5 & [1, 16, 80, 200] & 272 \\
+|-- Linear: 1-6 & [1, 80, 200, 64] & 1,088 \\
+|-- Linear: 1-7 & [1, 80, 200, 1] & 65 \\
+\hline
+\multicolumn{3}{l}{Total params: 67,265} \\
+\multicolumn{3}{l}{Trainable params: 67,265} \\
+\multicolumn{3}{l}{Non-trainable params: 0} \\
+\multicolumn{3}{l}{Total mult-adds (Units.MB): 9.75} \\
+\multicolumn{3}{l}{Input size (MB): 0.06} \\
+\multicolumn{3}{l}{Forward/backward pass size (MB): 18.56} \\
+\multicolumn{3}{l}{Params size (MB): 0.27} \\
+\multicolumn{3}{l}{Estimated Total Size (MB): 18.89} \\
+\hline
+\end{tabular}
+\end{table}
+
+Das CNN dient als Baselinemodell und operiert ausschließlich mit lokalen Faltungen im Ortsraum.
+Im Gegensatz dazu führen FNO und UFNO Faltungsoperationen im Frequenzraum durch und können dadurch
+globale Abhängigkeiten effizient modellieren.
+Hierzu wird das Eingabefeld mittels einer zweidimensionalen Fourier-Transformation in den Spektralraum
+überführt und mit lernbaren Gewichten multipliziert.
+Jeder spektrale Neural-Operator-Layer wird mit einer punktweisen Faltung im Ortsraum kombiniert und
+durch eine ReLU-Aktivierungsfunktion ergänzt.
+Eine lineare Projektion bettet das skalare Eingabefeld in den Feature-Raum ein, während
+am Ende eine Rückprojektion auf ein skalares Ausgabefeld erfolgt. 
+
+\subsection{Training}
+
+Abbildung~\ref{fig:loss_from_multiple_models} zeigt den Verlauf des mittleren quadratischen Fehlers (MSE) während des Trainings für alle drei untersuchten Modelle (CNN, FNO und UFNO) auf Trainings- und Validierungsdaten. 
+Die Fehler sind logarithmisch dargestellt, um sowohl die schnelle Anfangskonvergenz als auch die feineren Verbesserungen in späteren Epochen sichtbar zu machen.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=12cm]{images/loss_from_multiple_models.png}
+	\vspace{2mm}
+	\caption[Verlustfunktion der unterschiedlichen Modellarchitekturen während des Trainings.]{Verlustfunktion der unterschiedlichen Modellarchitekturen während des Trainings.}
+	\label{fig:loss_from_multiple_models}
+\end{figure}
+
+Alle Modelle zeigen in den ersten Epochen einen starken Abfall des Trainingsfehlers, was auf eine schnelle Anpassung an die zugrunde liegende Strömungsdynamik hinweist. 
+Bereits nach wenigen Epochen erreichen die Lernkurven ein Plateau, was auf eine weitgehende Konvergenz der Modelle schließen lässt.
+
+Das CNN weist im Vergleich zu den Neural-Operator-Modellen höhere Trainings- und Validierungsfehler auf, konvergiert jedoch stabil ohne ausgeprägte Oszillationen. 
+Das FNO erreicht deutlich niedrigere Validierungsfehler, zeigt jedoch in den ersten Epochen stärkere Schwankungen. 
+Das UFNO erzielt insgesamt die niedrigsten Valdierungsfehler und weist über weite Teile des Trainingsverlaufs die beste Generalisierungsleistung auf.
+
+Zwischen Trainings- und Valdidierungsfehlern ist bei allen Modellen nur eine geringe Lücke zu beobachten, was darauf hindeutet, dass kein ausgeprägtes Overfitting vorliegt.
+Insbesondere beim UFNO verlaufen Trainings- und Validierungskurven eng beieinander, was auf eine robuste und stabile Lerncharakteristik schließen lässt.
+
+\subsection{Results}
+
+Als Metrik wird der Structural Similarity Index (SSIM) verwendet, welcher eine Bewertungsmetrik für die strukturelle Ähnlichkeit zwischen zwei Bildern (oder Feldern) ist. 
+Dieser berücksichtigt nicht nur punktweise Fehler, sondern auch lokale Helligkeit, Kontrast und Strukturinformationen. 
+Im Gegensatz zu einfachen Fehlermaßen wie MSE bewertet SSIM die Qualität der Vorhersage auf Basis der wahrgenommenen strukturellen Übereinstimmung zwischen referenzierter und vorhergesagter Darstellung. 
+Werte liegen typischerweise im Bereich [0, 1], wobei 1 perfekte strukturelle Übereinstimmung bedeutet \cite{nilsson_understanding_2020}.
+
+Die Tabelle \ref{tab:results} zeigt die relevanten Metriken der drei verglichenen Modelle (CNN, FNO und UFNO) auf den Testdaten. 
+Unter allen Modellen erzielt das UFNO die besten Werte in allen Metriken: Es weist den niedrigsten mittleren quadratischen Fehler (MSE), den geringsten mittleren absoluten Fehler (MAE), den niedrigsten maximalen Fehler und auch den niedrigsten relativen L2-Fehler auf. 
+Darüber hinaus erreicht es den höchsten strukturellen Ähnlichkeitswert (SSIM). 
+Diese Ergebnisse deuten darauf hin, dass das UFNO-Modell die Testdaten sowohl hinsichtlich globaler Fehlermaße als auch struktureller Eigenschaften am zuverlässigsten vorhersagt.
+
+\begin{table}[htb!]
+\centering
+\caption{Metriken der unterschiedlichen Modellarchitekturen auf den Testdaten.}
+\label{tab:results}
+\begin{tabular}{lccccc}
+\hline
+\textbf{Model} & \textbf{MSE} & \textbf{MAE} & \textbf{Max Error} & \textbf{Rel. L2} & \textbf{SSIM} \\
+\hline
+CNN  & $1.29 \times 10^{-5}$ & 0.00164 & 0.05155 & 0.00339 & 0.9999981 \\
+FNO  & $2.18 \times 10^{-5}$ & 0.00277 & 0.04299 & 0.00437 & 0.9999963 \\
+UFNO & $\mathbf{4.06 \times 10^{-6}}$ & \textbf{0.00111} & \textbf{0.02908} & \textbf{0.00190} & \textbf{0.9999988} \\
+\hline
+\end{tabular}
+\end{table}
+
+CNN zeigt im Vergleich zu FNO niedrigere Fehler in MSE und MAE, was auf eine stärkere lokale Anpassung der Vorhersagen hindeutet. 
+FNO wiederum weist etwas höhere Fehler auf, bleibt aber im SSIM-Maß nahe an den anderen Modellen. 
+Insgesamt zeigt der SSIM-Wert aller Modelle sehr hohe Nähe zu 1, was darauf hindeutet, dass die Vorhersagen in ihrer strukturellen Ähnlichkeit zur Ground Truth sehr konsistent sind.
+
+Die Vorhersage des Modells UFNO des Eingabefelds des Zeitschritts 199 auf den unmittelbar folgenden Zeitschritt 200 zeigt, dass das Modell die zugrunde liegende Strömungsdynamik sehr präzise erlernt hat (siehe Abbildung \ref{fig:animated_direct_ufno2d_end}). 
+Die vorhergesagten Felder stimmen sowohl visuell als auch quantitativ eng mit den Ground-Truth-Daten überein. 
+Insbesondere werden großskalige Wirbelstrukturen und feine Strömungsdetails korrekt rekonstruiert. 
+Dieses Ergebnis bestätigt, dass das trainierte Modell in der Lage ist, die zeitliche Entwicklung der Strömung zuverlässig für einzelne Zeitschritte vorherzusagen.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=16cm]{images/animated_direct_ufno2d_end.png}
+	\vspace{2mm}
+	\caption[Vergleich zwischen Ground Truth und Vorhersage von UFNO des 200 Zeitschrittes.]{Vergleich zwischen Ground Truth und Vorhersage von UFNO des 200 Zeitschrittes.}
+	\label{fig:animated_direct_ufno2d_end}
+\end{figure}
+
+Bei der autoregressiven Vorhersage über 200 Zeitschritte zeigt sich, dass sich im weiteren zeitlichen Verlauf zunehmend ungewollte Fragmente und Artefakte in den vorhergesagten Strömungsfeldern entwickeln (siehe Abbildung \ref{fig:animated_rollout_ufno2d_end}). 
+Diese äußern sich in physikalisch nicht konsistenten Strukturen, die in der Ground Truth nicht vorhanden sind. 
+Dieses Verhalten ist typisch für autoregressive Vorhersagen, da sich kleine Vorhersagefehler von Schritt zu Schritt akkumulieren und langfristig zu einer Drift von der physikalisch korrekten Lösung führen.
+
+\begin{figure}[htb!]
+	\centering
+	\includegraphics[width=16cm]{images/animated_rollout_ufno2d_end.png}
+	\vspace{2mm}
+	\caption[Vergleich zwischen Ground Truth und autoregressiver Vorhersage des UFNO über 200 Zeitschritte.]{Vergleich zwischen Ground Truth und autoregressiver Vorhersage des UFNO über 200 Zeitschritte.}
+	\label{fig:animated_rollout_ufno2d_end}
+\end{figure}
+
+Eine mögliche Strategie zur Reduktion dieser Effekte besteht darin, das Modell gezielt auf robustere Langzeitvorhersagen zu trainieren. 
+Dies kann beispielsweise durch das Training mit verrauschten oder leicht gestörten Eingangsdaten erfolgen, wodurch das Modell lernt, Abweichungen von idealen Zuständen zu korrigieren. 
+Darüber hinaus bietet sich die Erweiterung der Verlustfunktion um physikalisch motivierte Terme an, etwa zur Durchsetzung von Erhaltungseigenschaften oder zur Glättung nichtphysikalischer Strukturen. 
+Solche Regularisierungen können dazu beitragen, die Stabilität autoregressiver Vorhersagen deutlich zu verbessern.
