@@ -2,7 +2,7 @@
 \label{Sec:Experiments}
 
 Als Experiment soll eine 2D-Fluidsimulation von einem Surrogatmodell gelernt werden.
-Die Lattice-Boltzmann-Methode wird dabei verwendet um die Simulationsdaten zu generieren.
+Die Lattice-Boltzmann-Methode wird dabei verwendet, um die Simulationsdaten zu generieren.
 Mit einem Convolutional Neural Network (CNN), einem Fourier Neural Operator (FNO) und einem U-Fourier Neural Operator (UFNO) sollen diese dann approximiert werden.
 
 \subsection{Dataset: Lattice-Boltzmann-Methode}
@@ -22,8 +22,8 @@ Als Trainingsdaten werden die ersten 47'500 Simulationsschritte verwendet, ohne 
 Die Testdaten bestehen aus den folgenden 2'500 Simulationsschritten.
 
 \subsection{Architektur: Neural Operators}
-In den Experimenten wurden ein Convolutional Neural Network (CNN) sowie Neural-Operator-basierte Modelle
-in Form von Fourier Neural Operators (FNO) und U-Fourier Neural Operators (UFNO) untersucht.
+In den Experimenten wurden ein CNN sowie Neural-Operator-basierte Modelle
+in Form von FNO und UFNO untersucht.
 Alle Architekturen sind darauf ausgelegt, Abbildungen zwischen räumlich diskretisierten Feldern zu lernen.
 Eine Zusammenfassung der Architektur, welche CNN, FNO und UFNO teilen, ist in der Tabelle \ref{tab:no_tree_architecture} zu sehen.
 
@@ -91,7 +91,7 @@ Insbesondere beim UFNO verlaufen Trainings- und Validierungskurven eng beieinand
 
 \subsection{Results}
 
-Als Metrik wird der Structural Similarity Index (SSIM) verwendet, welcher eine Bewertungsmetrik für die strukturelle Ähnlichkeit zwischen zwei Bildern (oder Feldern) ist. 
+Als Metrik wird der Structural Similarity Index Measure (SSIM) verwendet, welcher eine Bewertungsmetrik für die strukturelle Ähnlichkeit zwischen zwei Bildern (oder Feldern) ist. 
 Dieser berücksichtigt nicht nur punktweise Fehler, sondern auch lokale Helligkeit, Kontrast und Strukturinformationen. 
 Im Gegensatz zu einfachen Fehlermaßen wie MSE bewertet SSIM die Qualität der Vorhersage auf Basis der wahrgenommenen strukturellen Übereinstimmung zwischen referenzierter und vorhergesagter Darstellung. 
 Werte liegen typischerweise im Bereich [0, 1], wobei 1 perfekte strukturelle Übereinstimmung bedeutet \cite{nilsson_understanding_2020}.
@@ -129,13 +129,13 @@ Dieses Ergebnis bestätigt, dass das trainierte Modell in der Lage ist, die zeit
 	\centering
 	\includegraphics[width=16cm]{images/animated_direct_ufno2d_end.png}
 	\vspace{2mm}
-	\caption[Vergleich zwischen Ground Truth und Vorhersage von UFNO des 200 Zeitschrittes.]{Vergleich zwischen Ground Truth und Vorhersage von UFNO des 200 Zeitschrittes.}
+	\caption[Vergleich zwischen Ground Truth und Vorhersage des UFNO für Zeitschritt 200.]{Vergleich zwischen Ground Truth und Vorhersage des UFNO für Zeitschritt 200.}
 	\label{fig:animated_direct_ufno2d_end}
 \end{figure}
 
 Bei der autoregressiven Vorhersage über 200 Zeitschritte zeigt sich, dass sich im weiteren zeitlichen Verlauf zunehmend ungewollte Fragmente und Artefakte in den vorhergesagten Strömungsfeldern entwickeln (siehe Abbildung \ref{fig:animated_rollout_ufno2d_end}). 
 Diese äußern sich in physikalisch nicht konsistenten Strukturen, die in der Ground Truth nicht vorhanden sind. 
-Dieses Verhalten ist typisch für autoregressive Vorhersagen, da sich kleine Vorhersagefehler von Schritt zu Schritt akkumulieren und langfristig zu einer Drift von der physikalisch korrekten Lösung führen.
+Dieses Verhalten ist typisch für autoregressive Vorhersagen, da sich kleine Vorhersagefehler von Schritt zu Schritt akkumulieren und langfristig zu einem Drift von der physikalisch korrekten Lösung führen.
 
 \begin{figure}[htb!]
 	\centering
