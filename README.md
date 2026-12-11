@@ -1,5 +1,5 @@
 <div align="center">
-    <h1 align=center>EVA Physics Based Machine Learning</h1>
+    <h1 align=center>Fluid Dynamics with Neural Operators</h1>
 </div>
 
 <div align="center">
